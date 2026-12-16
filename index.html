@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Face Ratio & Tier</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111827; color: #f9fafb; margin: 0; padding: 20px; }
+    .card { max-width: 460px; margin: auto; background: #1f2937; padding: 20px; border-radius: 12px; }
+    label { display: block; margin-top: 12px; font-size: 14px; }
+    input { width: 100%; padding: 8px; margin-top: 4px; border-radius: 6px; border: 1px solid #374151; background: #111827; color: #fff; box-sizing: border-box; }
+    button { width: 100%; margin-top: 16px; padding: 12px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 16px; cursor: pointer; }
+    .result { margin-top: 18px; padding: 14px; background: #0f172a; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Phân tích tỷ lệ & Xếp Tier</h2>
+    <label>FWHR (Chiều rộng xương gò má / Chiều cao mắt-môi trên):
+      <input id="fwhr" type="number" step="0.01" value="1.85" />
+    </label>
+    <label>Canthal Tilt (Độ nghiêng khóe mắt, độ):
+      <input id="tilt" type="number" step="0.5" value="4.0" />
+    </label>
+    <label>Điểm cấu trúc hàm & cân đối (0 - 10):
+      <input id="jaw" type="number" step="0.1" value="7.5" />
+    </label>
+    <button onclick="calcTier()">Tính & Xếp Tier</button>
+    <div class="result" id="output">Nhập thông số và bấm nút để xem kết quả.</div>
+  </div>
+
+  <script>
+    function calcTier() {
+      const fwhr = parseFloat(document.getElementById("fwhr").value) || 0;
+      const tilt = parseFloat(document.getElementById("tilt").value) || 0;
+      const jaw = parseFloat(document.getElementById("jaw").value) || 0;
+
+      const fwhrScore = Math.max(0, Math.min(10, (fwhr - 1.5) * 14));
+      const tiltScore = Math.max(0, Math.min(10, (tilt + 2) * 1.1));
+      const total = (fwhrScore * 0.35 + tiltScore * 0.25 + jaw * 0.4).toFixed(2);
+
+      let tier = "Tier C";
+      if (total >= 8.5) tier = "Tier S";
+      else if (total >= 7.0) tier = "Tier A";
+      else if (total >= 5.5) tier = "Tier B";
+
+      document.getElementById("output").innerHTML =
+        `<strong>Kết quả: ${tier}</strong><br/>Tổng điểm ước tính: ${total} / 10`;
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+</body>
+</html>
